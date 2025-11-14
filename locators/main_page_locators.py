@@ -44,3 +44,6 @@ class MainPageLocators:
     MODAL_TEMPORARY_NUMBER = (By.XPATH, "//h2[text()='9999']")
     MODAL_FINAL_NUMBER = (By.XPATH, "//h2[contains(@class, 'Modal_modal__title_shadow__3ikwq') and not(text()='9999')]")
     MODAL_CLOSE_BUTTON = (By.XPATH, "//div[contains(@class, 'Modal_modal__container')]//button")
+
+    # Счетчик ингредиента (цифра на кружке)
+    INGREDIENT_COUNTER = (By.XPATH, ".//a[contains(@href, 'ingredient')]//p[contains(@class, 'counter_counter__')]")

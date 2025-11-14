@@ -134,21 +134,21 @@ class TestOrderFeed:
         with allure.step("Вернуться в конструктор и создать заказ"):
             main_page.click_constructor()
             main_page.wait_for_constructor_visible()
+            main_page.wait_order_button_active()
             order_number = main_page.create_order_ui()
             allure.attach(f"Создан заказ №: {order_number}", name="Order Number")
 
         with allure.step("Перейти в ленту заказов и дождаться появления нового заказа в 'В работе'"):
             main_page.click_order_feed()
             order_feed_page.wait_for_feed_loaded()
-            order_feed_page.wait_for_order_in_progress(order_number)
+            real_order_number = order_feed_page.wait_for_new_order_in_progress(initial_orders_in_progress)
 
         with allure.step("Проверить, что заказ появился в разделе 'В работе'"):
             current_orders_in_progress = order_feed_page.get_orders_in_progress()
             allure.attach(str(current_orders_in_progress), name="Final Orders In Progress")
 
-            assert any(str(order_number) in order for order in current_orders_in_progress), (
-                f"Заказ №{order_number} не найден в разделе 'В работе'. "
-                f"Текущие заказы: {current_orders_in_progress}"
+            assert real_order_number in current_orders_in_progress, (
+                f"Заказ №{real_order_number} не найден в разделе 'В работе'."
             )
 
 

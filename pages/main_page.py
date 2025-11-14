@@ -142,7 +142,7 @@ class MainPage(BasePage):
     @allure.step("Получить номер заказа из модального окна")
     def get_order_number_from_modal(self):
         try:
-            return self.wait_visible(MainPageLocators.MODAL_FINAL_NUMBER, timeout=15).text
+            return self.wait_visible(MainPageLocators.MODAL_FINAL_NUMBER, timeout=30).text
         except:
             return self.wait_visible(MainPageLocators.MODAL_ORDER_NUMBER).text
 
@@ -190,12 +190,14 @@ class MainPage(BasePage):
         except:
             return False
 
-    # --- ожидания для явного использования в тестах ---
     @allure.step("Дождаться появления номера заказа в модальном окне")
     def wait_for_order_number(self, timeout=15):
-        return WebDriverWait(self.driver, timeout).until(
+        # Сначала просто ждем, пока в модалке появятся цифры
+        WebDriverWait(self.driver, timeout).until(
             lambda driver: self.get_order_number_from_modal().isdigit()
         )
+        # А потом уже возвращаем сам текст (номер)
+        return self.get_order_number_from_modal()
 
     @allure.step("Дождаться изменения счетчика ингредиента")
     def wait_for_counter_change(self, initial_value, timeout=10):
@@ -348,3 +350,10 @@ class MainPage(BasePage):
             allure.attach(f"Ошибка перетаскивания: {str(e)}", name="Drag Error",
                           attachment_type=allure.attachment_type.TEXT)
             return False
+
+    @allure.step("Дождаться, что кнопка оформления заказа стала активной")
+    def wait_order_button_active(self, timeout=10):
+        WebDriverWait(self.driver, timeout).until(
+            lambda driver: driver.find_element(*MainPageLocators.PLACE_ORDER_BUTTON).is_enabled()
+        )
+

@@ -2,6 +2,7 @@ import allure
 
 from pages.main_page import MainPage
 from pages.order_feed_page import OrderFeedPage
+from locators.main_page_locators import MainPageLocators
 
 
 class TestMainPage:
@@ -80,6 +81,25 @@ class TestMainPage:
     @allure.feature('Основная функциональность')
     @allure.story('Счетчики ингредиентов')
     @allure.title('Проверить отображение счетчиков ингредиентов')
+    def test_ingredient_counters_display_correctly(self, driver):
+        main_page = MainPage(driver)
+
+        with allure.step("Открыть главную страницу"):
+            main_page.open_main()
+
+        with allure.step("Проверить что счетчики ингредиентов корректно отображаются"):
+
+
+            initial_counter = main_page.get_ingredient_counter()
+
+
+            # Проверяем что метод работает и возвращает число
+            assert isinstance(initial_counter, int), f"Счетчик должен быть числом, получено: {type(initial_counter)}"
+            assert initial_counter >= 0, f"Счетчик не может быть отрицательным: {initial_counter}"
+
+    @allure.feature('Основная функциональность')
+    @allure.story('Счетчики ингредиентов')
+    @allure.title('Проверить отображение счетчиков ингредиентов')
     def test_ingredient_counter_increases_on_add(self, driver):
         main_page = MainPage(driver)
 
@@ -95,3 +115,46 @@ class TestMainPage:
             # Проверяем что метод работает и возвращает число
             assert isinstance(initial_counter, int), f"Счетчик должен быть числом, получено: {type(initial_counter)}"
             assert initial_counter >= 0, f"Счетчик не может быть отрицательным: {initial_counter}"
+
+
+    @allure.feature('Основная функциональность')
+    @allure.story('Счетчики ингредиентов')
+    @allure.title('Увеличение счетчика ингредиента при перетаскивании его в корзину')
+    @allure.description('''
+        Проверка увеличения счетчика ингредиента при drag-and-drop:
+        1. Открыть главную страницу
+        2. Запомнить начальное значение счетчика у ингредиента
+        3. Перетащить ингредиент "Флюоресцентная булка R2-D3" в область конструктора
+        4. Проверить, что значение счетчика увеличилось
+        ''')
+    def test_ingredient_counter_increases_on_add(self, main_page):
+        """При перетаскивании ингредиента в корзину счётчик увеличивается"""
+
+        # Открываем главную страницу
+        main_page.open_main()
+
+        # Ждем полной загрузки страницы
+        main_page.wait_for_page_load()
+
+        # Закрываем все возможные модальные окна
+        main_page.close_all_modals()
+
+        # Явно ждем появления ингредиента перед получением счетчика
+        main_page.wait_visible(MainPageLocators.FLUORESCENT_BUN)
+
+        # Получаем начальное значение счетчика
+        initial_counter = main_page.get_ingredient_counter()
+        allure.attach(f"Начальный счетчик: {initial_counter}", name="Initial Counter")
+
+        # Перетаскиваем ингредиент в конструктор (используем ваш метод)
+        main_page.drag_ingredient_to_constructor()
+
+        # Ждем обновления UI после перетаскивания
+        main_page.wait_short_ui_update()
+
+        # Получаем новое значение счетчика
+        new_counter = main_page.get_ingredient_counter()
+        allure.attach(f"Новый счетчик: {new_counter}", name="New Counter")
+
+        # Проверяем, что счетчик увеличился
+        assert new_counter > initial_counter, f"Счетчик не увеличился. Было: {initial_counter}, стало: {new_counter}"

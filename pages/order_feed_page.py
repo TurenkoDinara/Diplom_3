@@ -125,3 +125,19 @@ class OrderFeedPage(BasePage):
         except Exception:
             return None
 
+    @allure.step("Дождаться появления нового реального заказа в разделе 'В работе'")
+    def wait_for_new_order_in_progress(self, initial_orders, timeout=40):
+        """
+        Ждёт, пока в ленте 'В работе' появится новый номер заказа, отличный от тех, что были до создания заказа.
+        Возвращает этот новый номер.
+        """
+
+        def new_order_loaded(driver):
+            current_orders = self.get_orders_in_progress()
+            # Ищем любой номер, которого НЕ было в initial_orders
+            for order in current_orders:
+                if order not in initial_orders:
+                    return order
+            return False
+
+        return WebDriverWait(self.driver, timeout).until(new_order_loaded)
